@@ -2,6 +2,7 @@ module.exports = {
   preset: "ts-jest",
   testEnvironment: "node",
   clearMocks: true,
+  setupFiles: ["<rootDir>/src/shared/jest/setup.env.ts"],
 
   // build/ puede contener tests compilados de versiones anteriores
   testPathIgnorePatterns: ["/node_modules/", "/build/"],
