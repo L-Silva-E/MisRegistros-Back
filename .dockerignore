@@ -1,1 +1,16 @@
+# Dependencies
 **/node_modules
+
+# Env
+.env*
+
+# Git and IDE
+.git
+.github
+.vscode
+
+# Generated files
+build
+coverage
+logs
+docker-data

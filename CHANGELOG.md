@@ -5,6 +5,20 @@ All notable changes to the `MisRegistros-Back` project will be documented in thi
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.13.3] - 2026-12-31
+
+### Added
+
+- **Configuration tests**: Cover the required environment variables. Tests now run with fictitious values and do not depend on a local `.env`
+
+### Changed
+
+- **Required configuration**: `API_KEY` and `JWT_SECRET` must be defined in every environment. The server stops on startup and lists the missing variables
+- **Docker build context**: `.dockerignore` now excludes environment files, Git data, logs, coverage and local builds
+- **PostgreSQL port**: The database port is only published on `127.0.0.1`
+
+---
+
 ## [1.13.2] - 2026-12-31
 
 ### Changed
