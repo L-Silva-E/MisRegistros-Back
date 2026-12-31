@@ -8,7 +8,7 @@ import {
   createMockContext,
 } from "../../../shared/jest/context";
 
-describe("RecipeBook Integration Tests", () => {
+describe("RecipeBook workflow with mocked Prisma", () => {
   let recipeService: RecipeService;
   let categoryService: CategoryService;
   let originService: OriginService;
