@@ -5,6 +5,20 @@ All notable changes to the `MisRegistros-Back` project will be documented in thi
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.13.4] - 2026-12-31
+
+### Added
+
+- **HTTP integration tests**: Supertest suite that covers every route against a real PostgreSQL database, with Cloudinary and SendGrid mocked. Run it with `pnpm test:integration`
+- **Test database**: In-memory PostgreSQL on port 5433, managed with `pnpm test:db:up` and `pnpm test:db:down`. The tests refuse to run on a remote database or on one whose name does not end with `_test`
+
+### Changed
+
+- **Coverage**: `pnpm test:coverage` now combines unit and integration tests, and its minimums are enforced per folder and in continuous integration
+- **Application setup**: Creating the app is now separate from starting the server
+
+---
+
 ## [1.13.3] - 2026-12-31
 
 ### Added
