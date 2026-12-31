@@ -5,6 +5,19 @@ All notable changes to the `MisRegistros-Back` project will be documented in thi
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.13.2] - 2026-12-31
+
+### Changed
+
+- **Stricter recipe update**: `PATCH /v1/recipe/:id` now rejects unknown fields with a 400, matching the behavior of recipe creation
+
+### Fixed
+
+- **Partial recipe update**: `PATCH /v1/recipe/:id` now keeps the existing steps and ingredients when they are not sent. Omitting `steps` used to delete them, and omitting `ingredients` returned a 500
+- **Recipe image on update**: The `thumbnail` can only be changed by uploading a file, as in recipe creation
+
+---
+
 ## [1.13.1] - 2026-12-31
 
 ### Added
