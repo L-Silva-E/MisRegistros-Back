@@ -445,6 +445,51 @@ describe("RecipeService", () => {
       ).rejects.toThrow("Recipe not found");
     });
 
+    it("should keep steps and ingredients when they are not sent", async () => {
+      // Act
+      await recipeService.patch(1, { name: "New name" }, ctx);
+
+      // Assert
+      const { data } = mockCtx.prisma.recipe.update.mock.calls[0][0];
+      expect(data).toEqual({ name: "New name" });
+    });
+
+    it("should replace only the steps when ingredients are not sent", async () => {
+      // Act
+      await recipeService.patch(
+        1,
+        { steps: [{ number: 1, instruction: "Mezclar" }] },
+        ctx,
+      );
+
+      // Assert
+      const { data } = mockCtx.prisma.recipe.update.mock.calls[0][0];
+      expect(data).toEqual({
+        steps: {
+          deleteMany: {},
+          create: [{ number: 1, instruction: "Mezclar" }],
+        },
+      });
+    });
+
+    it("should replace only the ingredients when steps are not sent", async () => {
+      // Act
+      await recipeService.patch(
+        1,
+        { ingredients: [{ id: 2, quantity: 50 }] },
+        ctx,
+      );
+
+      // Assert
+      const { data } = mockCtx.prisma.recipe.update.mock.calls[0][0];
+      expect(data).toEqual({
+        ingredients: {
+          deleteMany: {},
+          create: [{ quantity: 50, ingredient: { connect: { id: 2 } } }],
+        },
+      });
+    });
+
     it("should update atomically when idUser matches ownership", async () => {
       // Arrange
       const recipeId = 1;

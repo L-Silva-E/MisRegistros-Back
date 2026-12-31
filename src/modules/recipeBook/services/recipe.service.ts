@@ -115,23 +115,28 @@ export default class RecipeService {
 
   public async patch(
     id: number,
-    recipe: FullRecipeModel,
+    recipe: Partial<FullRecipeModel>,
     ctx?: Context,
     idUser?: number,
   ): Promise<FullRecipeModel> {
     const prisma = ctx?.prisma || prismaClient;
-    const stepsWithNumbers = assignStepNumbers(recipe.steps || []);
+    const { steps, ingredients, ...fields } = recipe;
 
+    // Sin este control, omitir una lista borraría las filas existentes
     const data = {
-      ...recipe,
-      steps: { deleteMany: {}, create: stepsWithNumbers },
-      ingredients: {
-        deleteMany: {},
-        create: recipe.ingredients.map((ingredient) => ({
-          quantity: ingredient.quantity,
-          ingredient: { connect: { id: ingredient.id } },
-        })),
-      },
+      ...fields,
+      ...(steps && {
+        steps: { deleteMany: {}, create: assignStepNumbers(steps) },
+      }),
+      ...(ingredients && {
+        ingredients: {
+          deleteMany: {},
+          create: ingredients.map((ingredient) => ({
+            quantity: ingredient.quantity,
+            ingredient: { connect: { id: ingredient.id } },
+          })),
+        },
+      }),
     };
 
     const include = {
