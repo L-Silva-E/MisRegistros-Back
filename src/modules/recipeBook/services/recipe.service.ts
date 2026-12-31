@@ -23,7 +23,7 @@ export default class RecipeService {
       const steps = recipe.steps;
       const stepsWithNumbers = assignStepNumbers(steps || []);
 
-      let recipeCreated = await prisma.recipe.create({
+      const recipeCreated = await prisma.recipe.create({
         data: {
           ...recipe,
           steps: { create: stepsWithNumbers },

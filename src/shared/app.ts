@@ -1,13 +1,17 @@
-import express from "express";
-import bodyParser from "body-parser";
+import express, { NextFunction, Request, Response, Router } from "express";
 
+// eslint-disable-next-line @typescript-eslint/no-require-imports -- falta @types/cors para usar import
 const cors = require("cors");
+
+interface AppRouter {
+  router: Router;
+}
 
 class App {
   public app: express.Application;
   public port: number;
 
-  constructor(routers: any, port: number) {
+  constructor(routers: AppRouter[], port: number) {
     this.app = express();
     this.app.use(cors());
     this.port = port;
@@ -16,9 +20,9 @@ class App {
   }
 
   private initializeMiddlewares() {
-    this.app.use(bodyParser.urlencoded({ extended: false }));
-    this.app.use(bodyParser.json());
-    this.app.use((err: any, _req: any, res: any, next: any) => {
+    this.app.use(express.urlencoded({ extended: false }));
+    this.app.use(express.json());
+    this.app.use((err: unknown, _req: Request, res: Response, next: NextFunction) => {
       if (err) {
         const apiError = {
           code: 400,
@@ -27,12 +31,12 @@ class App {
         };
         return res.status(apiError.code).json(apiError);
       }
-      next();
+      return next();
     });
   }
 
-  private initializeRouters(routers: any) {
-    routers.forEach((router: any) => {
+  private initializeRouters(routers: AppRouter[]) {
+    routers.forEach((router) => {
       this.app.use("", router.router);
     });
   }

@@ -6,7 +6,7 @@ const ErrorCodes = (err: Error): ErrorWithCode => {
   const splitError = stringError.replace(/\n/gi, "").split(":");
   const customError = splitError;
 
-  let result: ErrorWithCode = {
+  const result: ErrorWithCode = {
     code: 500,
     response: {
       error: "Internal Server Error",

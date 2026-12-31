@@ -45,7 +45,7 @@ services:
   db-mis-registros:
     container_name: db-mis-registros
     image: postgres:15
-    restart: always
+    restart: "no"
     environment:
       POSTGRES_USER: ${DB_USER}
       POSTGRES_PASSWORD: ${DB_PASSWORD}

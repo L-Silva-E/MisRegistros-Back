@@ -10,9 +10,9 @@ export interface IngredientWithUsage extends MetadataItemWithUsage {
   unit: string;
 }
 
-export interface CategoryWithUsage extends MetadataItemWithUsage {}
+export type CategoryWithUsage = MetadataItemWithUsage;
 
-export interface OriginWithUsage extends MetadataItemWithUsage {}
+export type OriginWithUsage = MetadataItemWithUsage;
 
 export interface MetadataWithUsageResponse {
   ingredients: IngredientWithUsage[];

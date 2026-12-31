@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any -- filtros dinámicos: cada modelo de Prisma acepta campos distintos */
 import moment from "moment";
 
 import { QueryParams } from "../interfaces/query.types";
@@ -47,7 +48,7 @@ export const parseDateRange = (query: QueryParams) => {
     ...(query.to && { lt: moment(query.to).add(1, "days").format() }),
   };
 
-  (createdAt.gte || createdAt.lt) && (query.createdAt = createdAt);
+  if (createdAt.gte || createdAt.lt) query.createdAt = createdAt;
 
   delete query.from;
   delete query.to;
@@ -56,8 +57,8 @@ export const parseDateRange = (query: QueryParams) => {
 };
 
 export const getOrder = (query: QueryParams) => {
-  let order: any = {};
-  let orderBy: string = query.orderBy || "asc";
+  const order: any = {};
+  const orderBy: string = query.orderBy || "asc";
 
   if (query.orderByField != null) {
     order.orderBy = { [query.orderByField]: orderBy };
@@ -86,7 +87,7 @@ export const getPagination = (query: QueryParams) => {
 };
 
 export const getRelations = (query: QueryParams) => {
-  let include: any = {};
+  const include: any = {};
 
   if (query.relations) {
     Object.keys(query.relations).forEach((relation) => {
@@ -101,7 +102,7 @@ export const getRelations = (query: QueryParams) => {
 
 export const getRelationsFilters = (query: QueryParams) => {
   for (const field in query) {
-    if (query.hasOwnProperty(field)) {
+    if (Object.prototype.hasOwnProperty.call(query, field)) {
       if (field.includes(".")) {
         const [relation, key] = field.split(".");
 

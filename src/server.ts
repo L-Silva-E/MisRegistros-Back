@@ -56,11 +56,11 @@ async function init() {
   }
 }
 
-process.on("unhandledRejection", (reason: any) => {
+process.on("unhandledRejection", (reason: unknown) => {
   logger.error("Unhandled Promise Rejection", {
     metadata: {
-      reason: reason.toString(),
-      stack: reason.stack,
+      reason: String(reason),
+      stack: reason instanceof Error ? reason.stack : undefined,
     },
   });
 });

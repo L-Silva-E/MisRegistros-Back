@@ -10,5 +10,6 @@ export interface QueryParams {
     gte?: string;
     lt?: string;
   };
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- filtros dinámicos por modelo
   [key: string]: any;
 }
