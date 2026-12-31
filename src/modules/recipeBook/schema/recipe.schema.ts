@@ -109,13 +109,16 @@ export const RecipeGetZodSchema = z.object({
 
 export const RecipeUpdateZodSchema = z.object({
   params: PrimaryKeySchema.strict(),
-  body: RecipeBaseZodSchema.partial().extend({
-    ingredients: z.preprocess(
-      parseJsonString,
-      RecipeBaseZodSchema.shape.ingredients.optional(),
-    ),
-    steps: z.preprocess(parseJsonString, RecipeBaseZodSchema.shape.steps),
-  }),
+  body: RecipeBaseZodSchema.omit({ thumbnail: true })
+    .partial()
+    .extend({
+      ingredients: z.preprocess(
+        parseJsonString,
+        RecipeBaseZodSchema.shape.ingredients.optional(),
+      ),
+      steps: z.preprocess(parseJsonString, RecipeBaseZodSchema.shape.steps),
+    })
+    .strict(),
 });
 
 export const RecipeDeleteZodSchema = z.object({
