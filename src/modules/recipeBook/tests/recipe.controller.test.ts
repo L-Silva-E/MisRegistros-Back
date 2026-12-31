@@ -2,8 +2,15 @@
 const mockRecipeService = {
   create: jest.fn(),
   get: jest.fn(),
+  findById: jest.fn(),
   patch: jest.fn(),
   delete: jest.fn(),
+};
+
+const mockStorageService = {
+  upload: jest.fn(),
+  delete: jest.fn(),
+  extractPublicId: jest.fn(),
 };
 
 const mockLoggerService = {
@@ -13,6 +20,10 @@ const mockLoggerService = {
 
 jest.mock("../services/recipe.service", () => {
   return jest.fn().mockImplementation(() => mockRecipeService);
+});
+
+jest.mock("../../storage/services/storage.service", () => {
+  return jest.fn().mockImplementation(() => mockStorageService);
 });
 
 jest.mock("../../../services/logger", () => {
@@ -247,6 +258,49 @@ describe("RecipeController", () => {
       await controller.patch(mockReq as AuthenticatedRequest, mockRes as Response);
 
       expect(mockRecipeService.patch).toHaveBeenCalledWith(1, mockUpdateData, undefined, regularUser.id);
+      expect(mockRes.status).toHaveBeenCalledWith(200);
+    });
+
+    it("should ignore a thumbnail that is not an uploaded file", async () => {
+      mockReq.params = { id: "1" };
+      mockReq.body = {
+        ...mockUpdateData,
+        thumbnail: "https://example.com/image.jpg",
+      };
+      mockReq.user = regularUser;
+      mockRecipeService.patch.mockResolvedValue(mockUpdatedRecipe);
+
+      await controller.patch(mockReq as AuthenticatedRequest, mockRes as Response);
+
+      expect(mockRecipeService.patch.mock.calls[0][1].thumbnail).toBeUndefined();
+    });
+
+    it("should replace the image when a new file is uploaded", async () => {
+      mockReq.params = { id: "1" };
+      mockReq.body = mockUpdateData;
+      mockReq.user = regularUser;
+      mockReq.file = { buffer: Buffer.from("image") } as Express.Multer.File;
+      mockRecipeService.findById.mockResolvedValue({
+        thumbnail: "https://example.com/old.jpg",
+      });
+      mockRecipeService.patch.mockResolvedValue(mockUpdatedRecipe);
+      mockStorageService.upload.mockResolvedValue({
+        url: "https://example.com/new.jpg",
+        public_id: "new",
+      });
+      mockStorageService.extractPublicId.mockReturnValue("old");
+      mockStorageService.delete.mockResolvedValue(undefined);
+
+      await controller.patch(mockReq as AuthenticatedRequest, mockRes as Response);
+
+      expect(mockRecipeService.patch).toHaveBeenCalledWith(
+        1,
+        { ...mockUpdateData, thumbnail: "https://example.com/new.jpg" },
+        undefined,
+        regularUser.id,
+      );
+      expect(mockStorageService.delete).toHaveBeenCalledTimes(1);
+      expect(mockStorageService.delete).toHaveBeenCalledWith("old");
       expect(mockRes.status).toHaveBeenCalledWith(200);
     });
 

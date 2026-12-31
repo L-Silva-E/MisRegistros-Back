@@ -131,7 +131,7 @@ export default class RecipeController {
 
       const recipe = await recipeService.patch(
         id,
-        { ...body, thumbnail: uploadResult?.url ?? body.thumbnail },
+        { ...body, thumbnail: uploadResult?.url },
         undefined,
         idUser,
       );
