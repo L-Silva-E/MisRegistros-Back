@@ -3,6 +3,9 @@ module.exports = {
   testEnvironment: "node",
   clearMocks: true,
 
+  // build/ puede contener tests compilados de versiones anteriores
+  testPathIgnorePatterns: ["/node_modules/", "/build/"],
+
   // Just include TypeScript files for coverage
   collectCoverageFrom: [
     "src/**/*.{ts,tsx}",
