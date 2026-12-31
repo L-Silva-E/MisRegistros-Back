@@ -19,12 +19,12 @@ services:
       - mis-registros-network
     depends_on:
       - db-mis-registros
-    restart: unless-stopped
+    restart: "no"
 
   db-mis-registros:
     container_name: db-mis-registros
     image: postgres:15
-    restart: always
+    restart: "no"
     environment:
       POSTGRES_USER: ${DB_USER}
       POSTGRES_PASSWORD: ${DB_PASSWORD}
