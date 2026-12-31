@@ -11,7 +11,7 @@ export default class LoggerService {
     });
   }
 
-  error(action: string, metadata: Record<string, any> = {}) {
+  error(action: string, metadata: Record<string, unknown> = {}) {
     logger.error("", {
       entity: this.entity,
       action,

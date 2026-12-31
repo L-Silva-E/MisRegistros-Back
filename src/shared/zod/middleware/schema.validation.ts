@@ -6,7 +6,7 @@ import LoggerService from "../../../services/logger";
 const logger = new LoggerService("SchemaValidation");
 
 const validateSchemas =
-  (schema: any) => (req: Request, res: Response, next: NextFunction) => {
+  (schema: z.ZodTypeAny) => (req: Request, res: Response, next: NextFunction) => {
     try {
       const body = req.body || null;
       const params = req.params || null;
@@ -26,10 +26,11 @@ const validateSchemas =
       req.headers = result.headers;
 
       return next();
-    } catch (error: any) {
+    } catch (error: unknown) {
+      const message = error instanceof Error ? error.message : String(error);
       let apiError: ErrorResponse = {
         error: "Internal Server Error",
-        details: error.message,
+        details: message,
       };
 
       let statusCode = 500;
@@ -44,8 +45,8 @@ const validateSchemas =
           validations: error.issues.map((issue) => ({
             path: issue.path.join("."),
             code: issue.code,
-            expected: (issue as any)?.expected || undefined,
-            received: (issue as any)?.received || undefined,
+            expected: (issue as { expected?: unknown }).expected || undefined,
+            received: (issue as { received?: unknown }).received || undefined,
             message: issue.message,
           })),
         };
@@ -60,8 +61,8 @@ const validateSchemas =
         logger.error("Unexpected error in validation middleware", {
           endpoint: req.originalUrl,
           method: req.method,
-          message: error.message,
-          stack: error.stack,
+          message,
+          stack: error instanceof Error ? error.stack : undefined,
         });
       }
 

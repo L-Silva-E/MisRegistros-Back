@@ -19,8 +19,8 @@ export interface ErrorResponse {
   validations?: Array<{
     path: string;
     code: string;
-    expected?: any;
-    received?: any;
+    expected?: unknown;
+    received?: unknown;
     message: string;
   }>;
 }

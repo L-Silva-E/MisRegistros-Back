@@ -12,6 +12,7 @@ import {
   ErrorResponse,
 } from "../../../shared/interfaces/api.response";
 import { HttpStatusCode } from "../../../shared/types.environment";
+import { QueryParams } from "../../../shared/prisma/interfaces/query.types";
 import { AuthenticatedRequest } from "../../../middleware/auth.middleware";
 
 const recipeService = new RecipeService();
@@ -68,7 +69,7 @@ export default class RecipeController {
     res: Response,
   ): Promise<Response> {
     try {
-      const query = { ...req.query } as Record<string, any>;
+      const query = { ...req.query } as QueryParams;
 
       if (query.idUser === "me") {
         if (!req.user) {

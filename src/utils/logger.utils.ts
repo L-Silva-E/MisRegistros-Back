@@ -1,15 +1,15 @@
 import logger from "../config/logger";
 
 interface LogContext {
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 interface DatabaseLogDetails {
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 interface AuthLogDetails {
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 export const logError = (error: Error, context: LogContext = {}): void => {
@@ -18,7 +18,7 @@ export const logError = (error: Error, context: LogContext = {}): void => {
       ...context,
       stack: error.stack,
       name: error.name,
-      code: (error as any).code,
+      code: (error as Error & { code?: unknown }).code,
     },
   });
 };
