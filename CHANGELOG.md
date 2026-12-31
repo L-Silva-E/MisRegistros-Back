@@ -5,6 +5,26 @@ All notable changes to the `MisRegistros-Back` project will be documented in thi
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.13.1] - 2026-12-31
+
+### Added
+
+- **Continuous integration**: GitHub Actions workflow that runs lint, type checking, tests and build on every pull request and push to `develop` and `main`
+- **ESLint**: Flat config with `typescript-eslint` and zero warnings allowed, plus the `lint` and `type-check` scripts
+- **Issue template body**: The base issue template now includes context, objective, tasks, acceptance criteria and out-of-scope sections
+
+### Changed
+
+- **Stricter types**: Replaced most `any` usages outside of tests with specific types or `unknown`
+- **Docker restart policy**: Development containers and the database no longer restart automatically
+
+### Fixed
+
+- **Production build**: `body-parser` was imported without being declared as a dependency, which broke `pnpm run build` under pnpm. Replaced with the built-in `express.json()` and `express.urlencoded()`
+- **Stale tests in `build/`**: Jest no longer runs compiled tests left over from previous builds
+
+---
+
 ## [1.13.0] - 2026-05-29
 
 ### Added
