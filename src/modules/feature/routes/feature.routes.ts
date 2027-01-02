@@ -1,5 +1,8 @@
 import { Router } from "express";
 import AuthorizationApiKey from "../../../shared/prisma/middlewares/authorization";
+import authMiddleware, {
+  requireRole,
+} from "../../../middleware/auth.middleware";
 
 import FeatureController from "../controllers/feature.controller";
 
@@ -24,6 +27,8 @@ export default class FeatureRouter {
     this.router.post(
       `/${this.version}/feature`,
       AuthorizationApiKey,
+      authMiddleware,
+      requireRole("ADMIN"),
       middlewareValidationSchema(FeatureCreateZodSchema),
       this.controller.create
     );
@@ -38,6 +43,8 @@ export default class FeatureRouter {
     this.router.patch(
       `/${this.version}/feature/:id`,
       AuthorizationApiKey,
+      authMiddleware,
+      requireRole("ADMIN"),
       middlewareValidationSchema(FeatureUpdateZodSchema),
       this.controller.patch
     );
@@ -45,6 +52,8 @@ export default class FeatureRouter {
     this.router.delete(
       `/${this.version}/feature/:id`,
       AuthorizationApiKey,
+      authMiddleware,
+      requireRole("ADMIN"),
       middlewareValidationSchema(FeatureDeleteZodSchema),
       this.controller.delete
     );

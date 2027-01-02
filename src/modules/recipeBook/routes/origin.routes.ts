@@ -1,5 +1,8 @@
 import { Router } from "express";
 import AuthorizationApiKey from "../../../shared/prisma/middlewares/authorization";
+import authMiddleware, {
+  requireRole,
+} from "../../../middleware/auth.middleware";
 
 import OriginController from "../controllers/origin.controller";
 
@@ -24,6 +27,8 @@ export default class OriginRouter {
     this.router.post(
       `/${this.version}/origin`,
       AuthorizationApiKey,
+      authMiddleware,
+      requireRole("ADMIN"),
       middlewareValidationSchema(OriginCreateZodSchema),
       this.controller.create
     );
@@ -38,6 +43,8 @@ export default class OriginRouter {
     this.router.patch(
       `/${this.version}/origin/:id`,
       AuthorizationApiKey,
+      authMiddleware,
+      requireRole("ADMIN"),
       middlewareValidationSchema(OriginUpdateZodSchema),
       this.controller.patch
     );
@@ -45,6 +52,8 @@ export default class OriginRouter {
     this.router.delete(
       `/${this.version}/origin/:id`,
       AuthorizationApiKey,
+      authMiddleware,
+      requireRole("ADMIN"),
       middlewareValidationSchema(OriginDeleteZodSchema),
       this.controller.delete
     );
