@@ -5,6 +5,19 @@ All notable changes to the `MisRegistros-Back` project will be documented in thi
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.14.0] - 2027-01-02
+
+### Added
+
+- **Permission tests**: Cover the 401 and 403 responses of every protected write, and the ownership rules of recipe steps
+
+### Changed
+
+- **Role permissions**: Creating, updating and deleting a `category`, `ingredient`, `origin` or `feature` now requires a session with the `ADMIN` role. Reads do not change
+- **Step permissions**: Creating, updating and deleting a `step` now requires a session of the recipe owner or an `ADMIN`. A step cannot be moved to a recipe of another user
+
+---
+
 ## [1.13.4] - 2026-12-31
 
 ### Added
