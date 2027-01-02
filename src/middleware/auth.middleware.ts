@@ -78,4 +78,19 @@ export const optionalAuthMiddleware = (
   next();
 };
 
+// Debe ir después de authMiddleware, que valida el token y completa req.user
+export const requireRole =
+  (...roles: Role[]) =>
+  (req: AuthenticatedRequest, res: Response, next: NextFunction): void => {
+    if (!req.user || !roles.includes(req.user.role)) {
+      res.status(HttpStatusCode.FORBIDDEN).json({
+        error: "Forbidden",
+        details: "You do not have permission to perform this action",
+      } satisfies ErrorResponse);
+      return;
+    }
+
+    next();
+  };
+
 export default authMiddleware;

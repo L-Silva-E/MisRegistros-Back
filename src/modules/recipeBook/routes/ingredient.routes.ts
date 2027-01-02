@@ -1,5 +1,8 @@
 import { Router } from "express";
 import AuthorizationApiKey from "../../../shared/prisma/middlewares/authorization";
+import authMiddleware, {
+  requireRole,
+} from "../../../middleware/auth.middleware";
 
 import IngredientController from "../controllers/ingredient.controller";
 
@@ -24,6 +27,8 @@ export default class IngredientRouter {
     this.router.post(
       `/${this.version}/ingredient`,
       AuthorizationApiKey,
+      authMiddleware,
+      requireRole("ADMIN"),
       middlewareValidationSchema(IngredientCreateZodSchema),
       this.controller.create
     );
@@ -38,6 +43,8 @@ export default class IngredientRouter {
     this.router.patch(
       `/${this.version}/ingredient/:id`,
       AuthorizationApiKey,
+      authMiddleware,
+      requireRole("ADMIN"),
       middlewareValidationSchema(IngredientUpdateZodSchema),
       this.controller.patch
     );
@@ -45,6 +52,8 @@ export default class IngredientRouter {
     this.router.delete(
       `/${this.version}/ingredient/:id`,
       AuthorizationApiKey,
+      authMiddleware,
+      requireRole("ADMIN"),
       middlewareValidationSchema(IngredientDeleteZodSchema),
       this.controller.delete
     );

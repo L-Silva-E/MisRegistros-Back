@@ -1,5 +1,8 @@
 import { Router } from "express";
 import AuthorizationApiKey from "../../../shared/prisma/middlewares/authorization";
+import authMiddleware, {
+  requireRole,
+} from "../../../middleware/auth.middleware";
 
 import CategoryController from "../controllers/category.controller";
 
@@ -24,6 +27,8 @@ export default class CategoryRouter {
     this.router.post(
       `/${this.version}/category`,
       AuthorizationApiKey,
+      authMiddleware,
+      requireRole("ADMIN"),
       middlewareValidationSchema(CategoryCreateZodSchema),
       this.controller.create
     );
@@ -38,6 +43,8 @@ export default class CategoryRouter {
     this.router.patch(
       `/${this.version}/category/:id`,
       AuthorizationApiKey,
+      authMiddleware,
+      requireRole("ADMIN"),
       middlewareValidationSchema(CategoryUpdateZodSchema),
       this.controller.patch
     );
@@ -45,6 +52,8 @@ export default class CategoryRouter {
     this.router.delete(
       `/${this.version}/category/:id`,
       AuthorizationApiKey,
+      authMiddleware,
+      requireRole("ADMIN"),
       middlewareValidationSchema(CategoryDeleteZodSchema),
       this.controller.delete
     );
