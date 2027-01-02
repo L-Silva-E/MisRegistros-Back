@@ -335,4 +335,63 @@ describe("StepService", () => {
       expect(result.number).toBe(2);
     });
   });
+
+  describe("recipe owner", () => {
+    const step = { idRecipe: 1, number: 1, instruction: "Amasar" };
+    const owners: Record<number, number | null> = { 1: 5, 2: 99, 3: null };
+
+    beforeEach(() => {
+      mockCtx.prisma.$transaction.mockImplementation(async (fn: any) =>
+        fn(mockCtx.prisma),
+      );
+      mockCtx.prisma.recipe.findUnique.mockImplementation((({ where }: any) =>
+        Promise.resolve(
+          where.id in owners ? { idUser: owners[where.id] } : null,
+        )) as any);
+      mockCtx.prisma.step.findUnique.mockResolvedValue({ idRecipe: 1 } as any);
+    });
+
+    it("should let the owner create, update and delete", async () => {
+      await stepService.create(step, ctx, 5);
+      await stepService.patch(1, { number: 2 }, ctx, 5);
+      await stepService.delete(1, ctx, 5);
+
+      expect(mockCtx.prisma.step.create).toHaveBeenCalledWith({ data: step });
+      expect(mockCtx.prisma.step.update).toHaveBeenCalledWith({
+        where: { id: 1 },
+        data: { number: 2 },
+      });
+      expect(mockCtx.prisma.step.delete).toHaveBeenCalledWith({
+        where: { id: 1 },
+      });
+    });
+
+    it.each([
+      ["another user", 2, "RECIPE_FORBIDDEN"],
+      ["nobody", 3, "RECIPE_FORBIDDEN"],
+      ["a missing recipe", 999, "RECIPE_NOT_FOUND"],
+    ])("should reject writes on a recipe of %s", async (_, idRecipe, code) => {
+      // Mover un paso propio hacia esa receta
+      await expect(stepService.patch(1, { idRecipe }, ctx, 5)).rejects.toThrow(code);
+
+      mockCtx.prisma.step.findUnique.mockResolvedValue({ idRecipe } as any);
+      await expect(
+        stepService.create({ ...step, idRecipe }, ctx, 5),
+      ).rejects.toThrow(code);
+      // Tampoco se puede traer un paso ajeno a una receta propia
+      await expect(stepService.patch(1, { idRecipe: 1 }, ctx, 5)).rejects.toThrow(code);
+      await expect(stepService.delete(1, ctx, 5)).rejects.toThrow(code);
+
+      expect(mockCtx.prisma.step.create).not.toHaveBeenCalled();
+      expect(mockCtx.prisma.step.update).not.toHaveBeenCalled();
+      expect(mockCtx.prisma.step.delete).not.toHaveBeenCalled();
+    });
+
+    it("should throw STEP_NOT_FOUND when the step does not exist", async () => {
+      mockCtx.prisma.step.findUnique.mockResolvedValue(null);
+
+      await expect(stepService.patch(999, {}, ctx, 5)).rejects.toThrow("STEP_NOT_FOUND");
+      await expect(stepService.delete(999, ctx, 5)).rejects.toThrow("STEP_NOT_FOUND");
+    });
+  });
 });

@@ -1,5 +1,6 @@
 import { Router } from "express";
 import AuthorizationApiKey from "../../../shared/prisma/middlewares/authorization";
+import authMiddleware from "../../../middleware/auth.middleware";
 
 import StepController from "../controllers/step.controller";
 
@@ -24,6 +25,7 @@ export default class StepRouter {
     this.router.post(
       `/${this.version}/step`,
       AuthorizationApiKey,
+      authMiddleware,
       middlewareValidationSchema(StepCreateZodSchema),
       this.controller.create
     );
@@ -38,6 +40,7 @@ export default class StepRouter {
     this.router.patch(
       `/${this.version}/step/:id`,
       AuthorizationApiKey,
+      authMiddleware,
       middlewareValidationSchema(StepUpdateZodSchema),
       this.controller.patch
     );
@@ -45,6 +48,7 @@ export default class StepRouter {
     this.router.delete(
       `/${this.version}/step/:id`,
       AuthorizationApiKey,
+      authMiddleware,
       middlewareValidationSchema(StepDeleteZodSchema),
       this.controller.delete
     );

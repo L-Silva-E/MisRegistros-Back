@@ -47,12 +47,13 @@ jest.mock(
   () => mockErrorCodes
 );
 
-import { Request, Response } from "express";
+import { Response } from "express";
+import { AuthenticatedRequest } from "../../../middleware/auth.middleware";
 import StepController from "../controllers/step.controller";
 
 describe("StepController", () => {
   let controller: StepController;
-  let mockReq: Partial<Request>;
+  let mockReq: Partial<AuthenticatedRequest>;
   let mockRes: Partial<Response>;
 
   beforeEach(() => {
@@ -64,6 +65,7 @@ describe("StepController", () => {
       body: {},
       query: {},
       params: {},
+      user: { id: 5, email: "ana@example.com", username: "ana", role: "USER" },
     };
 
     mockRes = {
@@ -89,9 +91,13 @@ describe("StepController", () => {
       mockReq.body = mockStepData;
       mockStepService.create.mockResolvedValue(mockCreatedStep);
 
-      await controller.create(mockReq as Request, mockRes as Response);
+      await controller.create(mockReq as AuthenticatedRequest, mockRes as Response);
 
-      expect(mockStepService.create).toHaveBeenCalledWith(mockStepData);
+      expect(mockStepService.create).toHaveBeenCalledWith(
+        mockStepData,
+        undefined,
+        5,
+      );
       expect(mockLoggerService.info).toHaveBeenCalledWith("Created", { id: 1 });
       expect(mockRes.status).toHaveBeenCalledWith(201);
       expect(mockRes.send).toHaveBeenCalledWith({
@@ -106,7 +112,7 @@ describe("StepController", () => {
       mockReq.body = { idRecipe: 1, number: 1, instruction: "Mix ingredients" };
       mockStepService.create.mockRejectedValue(error);
 
-      await controller.create(mockReq as Request, mockRes as Response);
+      await controller.create(mockReq as AuthenticatedRequest, mockRes as Response);
 
       expect(mockLoggerService.error).toHaveBeenCalledWith(
         "Error while creating:",
@@ -146,7 +152,7 @@ describe("StepController", () => {
       mockReq.query = { idRecipe: "1" };
       mockStepService.get.mockResolvedValue(mockResult);
 
-      await controller.get(mockReq as Request, mockRes as Response);
+      await controller.get(mockReq as AuthenticatedRequest, mockRes as Response);
 
       expect(mockStepService.get).toHaveBeenCalledWith(mockReq.query);
       expect(mockLoggerService.info).toHaveBeenCalledWith("Retrieved", {
@@ -169,7 +175,7 @@ describe("StepController", () => {
       mockReq.query = { idRecipe: "1" };
       mockStepService.get.mockRejectedValue(error);
 
-      await controller.get(mockReq as Request, mockRes as Response);
+      await controller.get(mockReq as AuthenticatedRequest, mockRes as Response);
 
       expect(mockLoggerService.error).toHaveBeenCalledWith(
         "Error while fetching",
@@ -201,9 +207,14 @@ describe("StepController", () => {
       mockReq.body = mockUpdateData;
       mockStepService.patch.mockResolvedValue(mockUpdatedStep);
 
-      await controller.patch(mockReq as Request, mockRes as Response);
+      await controller.patch(mockReq as AuthenticatedRequest, mockRes as Response);
 
-      expect(mockStepService.patch).toHaveBeenCalledWith(1, mockUpdateData);
+      expect(mockStepService.patch).toHaveBeenCalledWith(
+        1,
+        mockUpdateData,
+        undefined,
+        5,
+      );
       expect(mockLoggerService.info).toHaveBeenCalledWith("Updated", { id: 1 });
       expect(mockRes.status).toHaveBeenCalledWith(200);
       expect(mockRes.send).toHaveBeenCalledWith({
@@ -219,7 +230,7 @@ describe("StepController", () => {
       mockReq.body = { instruction: "Updated instruction" };
       mockStepService.patch.mockRejectedValue(error);
 
-      await controller.patch(mockReq as Request, mockRes as Response);
+      await controller.patch(mockReq as AuthenticatedRequest, mockRes as Response);
 
       expect(mockLoggerService.error).toHaveBeenCalledWith(
         "Error while updating",
@@ -249,9 +260,9 @@ describe("StepController", () => {
       mockReq.params = { id: "1" };
       mockStepService.delete.mockResolvedValue(mockDeletedStep);
 
-      await controller.delete(mockReq as Request, mockRes as Response);
+      await controller.delete(mockReq as AuthenticatedRequest, mockRes as Response);
 
-      expect(mockStepService.delete).toHaveBeenCalledWith(1);
+      expect(mockStepService.delete).toHaveBeenCalledWith(1, undefined, 5);
       expect(mockLoggerService.info).toHaveBeenCalledWith("Deleted", { id: 1 });
       expect(mockRes.status).toHaveBeenCalledWith(200);
       expect(mockRes.send).toHaveBeenCalledWith({
@@ -267,7 +278,7 @@ describe("StepController", () => {
       mockReq.params = { id: "1" };
       mockStepService.delete.mockRejectedValue(error);
 
-      await controller.delete(mockReq as Request, mockRes as Response);
+      await controller.delete(mockReq as AuthenticatedRequest, mockRes as Response);
 
       expect(mockLoggerService.error).toHaveBeenCalledWith(
         "Error while deleting",
@@ -279,6 +290,36 @@ describe("StepController", () => {
       );
       expect(mockRes.status).toHaveBeenCalledWith(404);
       expect(mockRes.send).toHaveBeenCalledWith(mockErrorBody.response);
+    });
+  });
+
+  describe("permissions", () => {
+    const methods = ["create", "patch", "delete"] as const;
+
+    it.each(methods)("should not check the owner on %s for an ADMIN", async (method) => {
+      mockReq.params = { id: "1" };
+      mockReq.user!.role = "ADMIN";
+      mockStepService[method].mockResolvedValue({ id: 1 });
+
+      await controller[method](mockReq as AuthenticatedRequest, mockRes as Response);
+
+      expect(mockStepService[method].mock.calls[0].at(-1)).toBeUndefined();
+    });
+
+    it.each(
+      methods.flatMap((method) => [
+        [method, "RECIPE_FORBIDDEN", 403] as const,
+        [method, "RECIPE_NOT_FOUND", 404] as const,
+        [method, "STEP_NOT_FOUND", 404] as const,
+      ]),
+    )("should translate on %s the error %s to %i", async (method, code, status) => {
+      mockReq.params = { id: "1" };
+      mockStepService[method].mockRejectedValue(new Error(code));
+
+      await controller[method](mockReq as AuthenticatedRequest, mockRes as Response);
+
+      expect(mockRes.status).toHaveBeenCalledWith(status);
+      expect(mockErrorCodes).not.toHaveBeenCalled();
     });
   });
 });

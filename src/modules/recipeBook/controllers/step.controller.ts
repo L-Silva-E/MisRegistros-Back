@@ -1,4 +1,6 @@
 import { Request, Response } from "express";
+import { AuthenticatedRequest } from "../../../middleware/auth.middleware";
+import { HttpStatusCode } from "../../../shared/types.environment";
 import StepService from "../services/step.service";
 import LoggerService from "../../../services/logger";
 import ErrorCodes from "../../../shared/prisma/middlewares/error.codes";
@@ -6,17 +8,49 @@ import {
   CollectionResponse,
   ItemResponse,
   DeleteResponse,
+  ErrorWithCode,
 } from "../../../shared/interfaces/api.response";
 
 const stepService = new StepService();
 const logger = new LoggerService("Step");
 
+const domainErrors: Record<string, ErrorWithCode> = {
+  STEP_NOT_FOUND: {
+    code: HttpStatusCode.NOT_FOUND,
+    response: { error: "Not Found", details: "Step not found" },
+  },
+  RECIPE_NOT_FOUND: {
+    code: HttpStatusCode.NOT_FOUND,
+    response: { error: "Not Found", details: "Recipe not found" },
+  },
+  RECIPE_FORBIDDEN: {
+    code: HttpStatusCode.FORBIDDEN,
+    response: {
+      error: "Forbidden",
+      details: "You can only modify the steps of your own recipes",
+    },
+  },
+};
+
+const getDomainError = (error: unknown): ErrorWithCode | undefined =>
+  error instanceof Error ? domainErrors[error.message] : undefined;
+
+const getOwnerFilter = (req: AuthenticatedRequest): number | undefined =>
+  req.user?.role !== "ADMIN" ? req.user!.id : undefined;
+
 export default class StepController {
-  public async create(req: Request, res: Response): Promise<Response> {
+  public async create(
+    req: AuthenticatedRequest,
+    res: Response,
+  ): Promise<Response> {
     try {
       const { body } = req;
 
-      const step = await stepService.create(body);
+      const step = await stepService.create(
+        body,
+        undefined,
+        getOwnerFilter(req),
+      );
       logger.info("Created", { id: step.id });
 
       const response: ItemResponse<typeof step> = {
@@ -25,6 +59,11 @@ export default class StepController {
 
       return res.status(201).send(response);
     } catch (error: unknown) {
+      const domainError = getDomainError(error);
+      if (domainError) {
+        return res.status(domainError.code).send(domainError.response);
+      }
+
       logger.error("Error while creating:", {
         body: req.body,
         error: error instanceof Error ? error.message : String(error),
@@ -66,12 +105,20 @@ export default class StepController {
     }
   }
 
-  public async patch(req: Request, res: Response): Promise<Response> {
+  public async patch(
+    req: AuthenticatedRequest,
+    res: Response,
+  ): Promise<Response> {
     try {
       const { body, params } = req;
       const id = Number(params.id);
 
-      const step = await stepService.patch(id, body);
+      const step = await stepService.patch(
+        id,
+        body,
+        undefined,
+        getOwnerFilter(req),
+      );
       logger.info("Updated", { id: step.id });
 
       const response: ItemResponse<typeof step> = {
@@ -80,6 +127,11 @@ export default class StepController {
 
       return res.status(200).send(response);
     } catch (error: unknown) {
+      const domainError = getDomainError(error);
+      if (domainError) {
+        return res.status(domainError.code).send(domainError.response);
+      }
+
       logger.error("Error while updating", {
         id: Number(req.params.id),
         body: req.body,
@@ -94,12 +146,19 @@ export default class StepController {
     }
   }
 
-  public async delete(req: Request, res: Response): Promise<Response> {
+  public async delete(
+    req: AuthenticatedRequest,
+    res: Response,
+  ): Promise<Response> {
     try {
       const { params } = req;
       const id = Number(params.id);
 
-      const step = await stepService.delete(id);
+      const step = await stepService.delete(
+        id,
+        undefined,
+        getOwnerFilter(req),
+      );
       logger.info("Deleted", { id: step.id });
 
       const response: DeleteResponse = {
@@ -109,6 +168,11 @@ export default class StepController {
 
       return res.status(200).send(response);
     } catch (error: unknown) {
+      const domainError = getDomainError(error);
+      if (domainError) {
+        return res.status(domainError.code).send(domainError.response);
+      }
+
       logger.error("Error while deleting", {
         id: Number(req.params.id),
         error: error instanceof Error ? error.message : String(error),
