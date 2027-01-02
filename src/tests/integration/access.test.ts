@@ -1,6 +1,17 @@
 import jwt from "jsonwebtoken";
 import environment from "../../shared/environment";
-import { api, apiWithoutKey } from "../support/fixtures";
+import { api, apiWithoutKey, createSession } from "../support/fixtures";
+
+const writes = (path: string) =>
+  [
+    ["post", path],
+    ["patch", `${path}/1`],
+    ["delete", `${path}/1`],
+  ] as const;
+
+const adminWrites = ["/category", "/ingredient", "/origin", "/feature"].flatMap(
+  writes,
+);
 
 describe("API access", () => {
   it.each([
@@ -22,9 +33,9 @@ describe("API access", () => {
   });
 
   it.each([
-    ["post", "/recipe"],
-    ["patch", "/recipe/1"],
-    ["delete", "/recipe/1"],
+    ...adminWrites,
+    ...writes("/step"),
+    ...writes("/recipe"),
     ["get", "/user/me"],
     ["patch", "/user/me/avatar"],
     ["delete", "/user/me/avatar"],
@@ -33,6 +44,14 @@ describe("API access", () => {
 
     expect(response.status).toBe(401);
     expect(response.body.details).toBe("No token provided");
+  });
+
+  it.each(adminWrites)("should require the ADMIN role on %s %s", async (method, path) => {
+    const { token } = await createSession("ana");
+    const response = await api(method, path, token);
+
+    expect(response.status).toBe(403);
+    expect(response.body.error).toBe("Forbidden");
   });
 
   it("should reject expired tokens and tokens signed with another secret", async () => {
